@@ -6,19 +6,19 @@
 1. Установить зависимости:
 ```bash
 pip install -r requirements.txt
-
+```
 
 2. Создать файл `.env` (см. `.env.example`) и указать:
 ```env
 CHROME_BROWSER_PATH=<путь до chrome.exe>
 BASE_URL=https://api.kinopoisk.dev/v1.4
 API_TOKEN=<ваш API токен>
-
+```
 3. 🧰 Установка Allure CLI (Windows)
 ```powershell
 choco install allure
 allure --version
-
+```
 ## 🚀 Запуск тестов:
 
 ```bash
@@ -33,7 +33,7 @@ pytest -m api -v
 
 # UI + API вместе
 pytest -m "ui or api" -v
-
+```
 
 ## ✅ Покрытие тестами
 
