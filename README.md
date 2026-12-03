@@ -78,4 +78,4 @@ allure serve allure-results
 
 ## 📊 Результаты (03.12.2026): 9 passed, 1 xfailed
 <img width="1551" height="547" alt="image" src="https://github.com/user-attachments/assets/10a8e74f-1a8d-45b0-91dc-6dadc4102172" />
-<img width="1919" height="916" alt="image" src="https://github.com/user-attachments/assets/a4391d2e-347a-4de1-aaba-af4895c16651" />
+<img width="1916" height="914" alt="image" src="https://github.com/user-attachments/assets/329bcc2a-b185-4440-b019-bcd2a18e2137" />
