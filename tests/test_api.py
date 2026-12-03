@@ -1,8 +1,7 @@
 import allure
+import config
 import pytest
 import requests
-
-import config
 
 SEARCH_URL = f"{config.BASE_URL}/movie/search"
 TIMEOUT = 10

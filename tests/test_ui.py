@@ -1,11 +1,10 @@
 import allure
+import config
 import pytest
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
-
-import config
 
 WAIT = 30
 SEARCH_INPUT = (By.CSS_SELECTOR, "input.kinopoisk-header-search-form-input__input")
