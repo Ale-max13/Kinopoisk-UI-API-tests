@@ -1,6 +1,22 @@
 # 🎬 Kinopoisk-UI-API-tests
 
-Автоматизация UI и API тестов для сайта [Кинопоиск](https://www.kinopoisk.ru/).
+Дипломный проект по автоматизации тестирования (курс «Инженер по тестированию», Skypro).
+Автотесты на Python для сайта [Кинопоиск](https://www.kinopoisk.ru/) (UI) и неофициального API ПоискКино (бывший kinopoisk.dev).
+
+## 🧰 Стек
+Python 3.13 · pytest · Selenium WebDriver · requests · Allure · python-dotenv
+
+## 📁 Структура
+```
+tests/
+├── config.py      # настройки: адреса, ключ API из .env
+├── conftest.py    # фикстуры: браузер, заголовок с API-ключом
+├── test_api.py    # API-тесты
+└── test_ui.py     # UI-тесты
+.env.example       # шаблон файла .env
+pytest.ini         # маркеры ui / api
+requirements.txt   # зависимости
+```
 
 ## 📦 Подготовка окружения
 1. Установить зависимости:
@@ -8,19 +24,22 @@
 pip install -r requirements.txt
 ```
 
-2. Создать файл `.env` (см. `.env.example`) и указать:
+2. Создать в корне проекта файл `.env` по образцу `.env.example`:
 ```env
-CHROME_BROWSER_PATH=<путь до chrome.exe>
-BASE_URL=https://api.kinopoisk.dev/v1.4
-API_TOKEN=<ваш API токен>
+BASE_URL=https://api.poiskkino.dev/v1.4
+API_TOKEN=<ваш API-ключ>
 ```
-3. 🧰 Установка Allure CLI (Windows)
+API-ключ выдаёт Telegram-бот @poiskkinodev_bot. Без ключа API-тесты пропускаются (skip).
+
+3. Установить Google Chrome. Драйвер скачивать не нужно: Selenium сам подбирает chromedriver под версию браузера.
+
+4. Установить Allure CLI (Windows):
 ```powershell
 choco install allure
 allure --version
 ```
-## 🚀 Запуск тестов:
 
+## 🚀 Запуск тестов
 ```bash
 # Все тесты
 pytest -v
@@ -30,42 +49,33 @@ pytest -m ui -v
 
 # Только API
 pytest -m api -v
-
-# UI + API вместе
-pytest -m "ui or api" -v
 ```
 
-## ✅ Покрытие тестами
+## 📊 Allure-отчёт
+```bash
+pytest --alluredir=allure-results --clean-alluredir
+allure serve allure-results
+```
 
-### UI (5 тестов)
-- ✅ Поиск
-- ✅ Карточка фильма
-- ✅ Популярные фильмы
-- ✅ Заголовок страницы
-- ✅ Кнопка «Войти»
+## ✅ Покрытие тестами (10 проверок)
 
-### API (5 тестов)
-- ✅ Поиск фильмов
-- ✅ Поиск «Интерстеллар»
-- ✅ Параметр limit=1
-- ✅ Пустой query
-- ✅ Неверный токен
+### UI (5)
+- Заголовок главной страницы
+- Строка поиска отображается
+- Поиск «Оно»: в результатах есть фильм
+- Страница популярных фильмов
+- Кнопка «Войти» отображается
 
+### API (5)
+- Поиск по названию: «Оно», «Интерстеллар» (параметризованный тест)
+- Параметр `limit=1` возвращает один фильм
+- Пустой `query` помечен `xfail`: известный баг, API возвращает фильмы вместо пустого списка
+- Неверный API-ключ: `401 Unauthorized`
 
-⚠️ Известный нюанс:
-При частых запусках UI тестов Кинопоиск может показывать капчу «Вы не робот?».  
-Это защита ресурса, не ошибка тестов!
+## ⚠️ Известные особенности
+- При частых запусках Кинопоиск может показать капчу «Вы не робот?». Тесты ждут до 2 минут, пока капчу пройдут вручную в открывшемся браузере.
+- Капча — защита сайта, а не ошибка тестов.
 
-
-## 📊 Результаты тестов:
-### Все тесты (UI + API) и Allure:
-
-<img width="941" height="498" alt="UI_API_testing" src="https://github.com/user-attachments/assets/9e9c3e1f-860b-4a0c-8034-e52c41299af6" />
-<img width="1918" height="735" alt="Allure" src="https://github.com/user-attachments/assets/10ffe5ee-875f-4f51-985a-423fb8ff9c9a" />
-
-
-### ✅ Чек-лист перед запуском
-- Установлен Google Chrome и подходящий chromedriver.exe в корне репозитория
-- `.env` заполнен (CHROME_BROWSER_PATH, BASE_URL, API_TOKEN)
-- Зависимости установлены: `pip install -r requirements.txt`
-- Allure CLI установлен (choco/scoop)
+## 📊 Результаты (03.12.2026): 9 passed, 1 xfailed
+<img width="1551" height="547" alt="image" src="https://github.com/user-attachments/assets/10a8e74f-1a8d-45b0-91dc-6dadc4102172" />
+<img width="1919" height="916" alt="image" src="https://github.com/user-attachments/assets/a4391d2e-347a-4de1-aaba-af4895c16651" />
