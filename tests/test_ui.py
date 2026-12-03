@@ -1,93 +1,75 @@
-import pytest
 import allure
+import pytest
 from selenium.webdriver.common.by import By
-from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.support.ui import WebDriverWait
+
+import config
+
+WAIT = 30
+SEARCH_INPUT = (By.CSS_SELECTOR, "input.kinopoisk-header-search-form-input__input")
+FILM_LINK = (By.CSS_SELECTOR, "a[href*='/film/']")
+LOGIN_BUTTON = (By.XPATH, "//button[contains(., 'Войти')]")
 
 
-@pytest.mark.ui
-@allure.feature("UI")
-@allure.story("Поиск")
-def test_search_bar_is_displayed(browser):
-    with allure.step("Открываем сайт Кинопоиск"):
-        browser.get("https://www.kinopoisk.ru/")
-
-    with allure.step("Проверяем наличие строки поиска"):
-        search_bar = WebDriverWait(browser, 30).until(
-            EC.presence_of_element_located((By.NAME, "kp_query"))
-        )
-        assert search_bar.is_displayed()
-
-
-@pytest.mark.ui
-@allure.feature("UI")
-@allure.story("Карточка фильма")
-def test_movie_card_is_displayed(browser):
-    with allure.step("Открываем сайт Кинопоиск"):
-        browser.get("https://www.kinopoisk.ru/")
-
-    with allure.step("Вводим текст в поиск"):
-        search_bar = WebDriverWait(browser, 30).until(
-            EC.presence_of_element_located((By.NAME, "kp_query"))
-        )
-        search_bar.send_keys("Оно\n")
-
-    with allure.step("Проверяем наличие карточки фильма"):
-        movie_card = WebDriverWait(browser, 30).until(
-            EC.presence_of_element_located((By.CSS_SELECTOR, 'a[href*="/film/"]'))
-        )
-        assert movie_card.is_displayed()
-
-
-@pytest.mark.ui
-@allure.feature("UI")
-@allure.story("Популярные фильмы")
-def test_popular_movies_page(browser):
-    with allure.step("Открываем страницу популярных фильмов"):
-        browser.get("https://www.kinopoisk.ru/lists/movies/popular/")
-
-    with allure.step("Проверяем наличие карточки фильма"):
-        movie_cards = WebDriverWait(browser, 30).until(
-            EC.presence_of_all_elements_located((By.CSS_SELECTOR, "a[href*='/film/']"))
-        )
-        assert len(movie_cards) > 0
-        assert movie_cards[0].is_displayed()
+def wait_for(browser, locator):
+    return WebDriverWait(browser, WAIT).until(EC.visibility_of_element_located(locator))
 
 
 @pytest.mark.ui
 @allure.feature("UI")
 @allure.story("Главная страница")
 def test_main_page_title(browser):
-    with allure.step("Открываем сайт Кинопоиск"):
-        browser.get("https://www.kinopoisk.ru/")
+    with allure.step("Открыть главную страницу Кинопоиска"):
+        browser.get(config.UI_URL)
 
-    with allure.step("Проверяем заголовок страницы"):
-        WebDriverWait(browser, 60).until(
-            EC.any_of(
-                EC.title_contains("Кинопоиск"),
-                EC.title_contains("Вы не робот")
-            )
-        )
-        if "Вы не робот" in browser.title:
-            WebDriverWait(browser, 120).until(
-                EC.any_of(
-                    EC.title_contains("Кинопоиск"),
-                    EC.presence_of_element_located((By.NAME, "kp_query"))
-                )
-            )
+    with allure.step("Проверить заголовок вкладки"):
         assert "Кинопоиск" in browser.title
 
+
+@pytest.mark.ui
+@allure.feature("UI")
+@allure.story("Поиск")
+def test_search_bar_is_displayed(browser):
+    with allure.step("Открыть главную страницу Кинопоиска"):
+        browser.get(config.UI_URL)
+
+    with allure.step("Проверить, что строка поиска видна"):
+        assert wait_for(browser, SEARCH_INPUT).is_displayed()
+
+
+@pytest.mark.ui
+@allure.feature("UI")
+@allure.story("Поиск")
+def test_search_shows_film_in_results(browser):
+    with allure.step("Открыть главную страницу Кинопоиска"):
+        browser.get(config.UI_URL)
+
+    with allure.step("Ввести «Оно» в поиск и нажать Enter"):
+        wait_for(browser, SEARCH_INPUT).send_keys("Оно", Keys.ENTER)
+
+    with allure.step("Проверить, что в результатах есть ссылка на фильм"):
+        assert wait_for(browser, FILM_LINK).is_displayed()
+
+
+@pytest.mark.ui
+@allure.feature("UI")
+@allure.story("Популярные фильмы")
+def test_popular_movies_page(browser):
+    with allure.step("Открыть страницу популярных фильмов"):
+        browser.get(config.UI_URL + "lists/movies/popular/")
+
+    with allure.step("Проверить, что на странице есть фильмы"):
+        assert wait_for(browser, FILM_LINK).is_displayed()
 
 
 @pytest.mark.ui
 @allure.feature("UI")
 @allure.story("Кнопка входа")
 def test_login_button_is_displayed(browser):
-    with allure.step("Открываем сайт Кинопоиск"):
-        browser.get("https://www.kinopoisk.ru/")
+    with allure.step("Открыть главную страницу Кинопоиска"):
+        browser.get(config.UI_URL)
 
-    with allure.step("Проверяем наличие кнопки 'Войти'"):
-        login_button = WebDriverWait(browser, 30).until(
-            EC.presence_of_element_located((By.XPATH, "//button[contains(text(),'Войти')]"))
-        )
-        assert login_button.is_displayed()
+    with allure.step("Проверить, что кнопка «Войти» видна"):
+        assert wait_for(browser, LOGIN_BUTTON).is_displayed()

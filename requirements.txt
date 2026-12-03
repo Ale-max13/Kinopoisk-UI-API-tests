@@ -1,5 +1,5 @@
-selenium
-requests
-pytest
-allure-pytest
-python-dotenv
+selenium>=4.11
+requests>=2.31
+pytest>=8.0
+allure-pytest>=2.13
+python-dotenv>=1.0
